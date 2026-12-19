@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     initAnniversary();
     setDefaultPostDate();
     bindEvents();
-    console.log("TGP dashboard.js ready (git-driven)");
+    console.log("dashboard.js ready (git-driven)");
 });
 
 function injectFallbackModalStyles() {
@@ -538,7 +538,7 @@ window.savePost = function savePost() {
             title,
             category,
             description,
-            image: finalImage || "tgp.png",
+            image: finalImage || "tres.png",
             date
         });
         targetIndex = 0;
@@ -548,7 +548,7 @@ window.savePost = function savePost() {
         savePostsToStorage();
     } catch (err) {
         if (targetIndex !== -1) {
-            posts[targetIndex].image = imageUrl || "tgp.png";
+            posts[targetIndex].image = imageUrl || "tres.png";
         }
         try {
             savePostsToStorage();
