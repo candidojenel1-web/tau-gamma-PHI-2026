@@ -182,15 +182,15 @@
             <textarea id="postDescription"
                 placeholder="Write your description..." required></textarea>
 
-            <label for="postImageFile">UPLOAD PHOTO</label>
+            <label for="postImageFile">UPLOAD PHOTO (LOCAL PREVIEW ONLY)</label>
             <input type="file" id="postImageFile"
                 accept="image/*" onchange="previewImage(event)">
 
             <div id="imagePreview"></div>
 
-            <label for="postImage">OR IMAGE URL</label>
-            <input type="url" id="postImage"
-                placeholder="https://example.com/image.jpg">
+            <label for="postImage">OR IMAGE FILENAME / URL</label>
+            <input type="text" id="postImage"
+                placeholder="tgp.png or https://example.com/image.jpg">
 
             <label for="postDate">POST DATE</label>
             <input type="date" id="postDate" required>
