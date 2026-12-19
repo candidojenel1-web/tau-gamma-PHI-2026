@@ -112,20 +112,20 @@ function bindEvents() {
 ========================================================= */
 async function loadPosts() {
     try {
-        const res = await fetch(`./posts.json?t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch("./posts.json?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data)) {
                 posts = data;
                 try {
                     savePostsToStorage();
-                } catch {
+                } catch (err) {
                     // Ignore quota errors on initial sync
                 }
                 return;
             }
         }
-    } catch {
+    } catch (err) {
         // Fallback kung wala pang posts.json o offline
     }
 
@@ -133,7 +133,7 @@ async function loadPosts() {
         const saved = localStorage.getItem(STORAGE_KEYS.posts);
         const parsed = saved ? JSON.parse(saved) : null;
         posts = Array.isArray(parsed) ? parsed : [];
-    } catch {
+    } catch (err) {
         posts = [];
     }
 }
@@ -546,14 +546,14 @@ window.savePost = function savePost() {
 
     try {
         savePostsToStorage();
-    } catch {
+    } catch (err) {
         if (targetIndex !== -1) {
             posts[targetIndex].image = imageUrl || "tgp.png";
         }
         try {
             savePostsToStorage();
             alert("Puno ang localStorage sa uploaded photo. Na-save ang post gamit ang filename/URL; i-export ang posts.json at i-commit sa GitHub.");
-        } catch {
+        } catch (err2) {
             alert("Hindi ma-save sa browser storage. I-edit ang posts.json direkta sa GitHub.");
             return;
         }
@@ -598,7 +598,7 @@ window.deletePost = function deletePost(id) {
     posts = posts.filter((p) => p.id !== id);
     try {
         savePostsToStorage();
-    } catch {
+    } catch (err) {
         // Ignore quota errors
     }
     renderAllSections();
