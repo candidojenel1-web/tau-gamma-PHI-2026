@@ -1,5 +1,5 @@
 /* =========================================================
-   DEFAULT CONFIG & STORAGE
+   DEFAULT CONFIG & STORAGE (GITHUB-COMMIT DRIVEN)
 ========================================================= */
 const STORAGE_KEYS = {
     posts: "tgp_bagumbayan_posts",
@@ -18,7 +18,7 @@ const DEFAULT_POSTS = [
         title: "Community Clean-Up Drive",
         category: "activity",
         description: "Brothers of Bagumbayan Cluster and Palayan Village Chapter united for a barangay clean-up and tree planting activity.",
-        image: "group.jpg",
+        image: "tgp.png",
         date: "2026-10-12"
     },
     {
@@ -26,7 +26,7 @@ const DEFAULT_POSTS = [
         title: "58th Founding Anniversary Celebration",
         category: "anniversary",
         description: "Celebrating another year of brotherhood, unity, and dedicated service to the community.",
-        image: "group.jpg",
+        image: "tgp.png",
         date: "2026-10-04"
     },
     {
@@ -34,7 +34,7 @@ const DEFAULT_POSTS = [
         title: "Brotherhood Fellowship Night",
         category: "gallery",
         description: "Captured moments from our chapter fellowship and general assembly.",
-        image: "group.jpg",
+        image: "tgp.png",
         date: "2026-11-15"
     }
 ];
@@ -51,9 +51,9 @@ function $(id) {
 /* =========================================================
    INIT
 ========================================================= */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     injectFallbackModalStyles();
-    loadPosts();
+    await loadPosts();
     renderAllSections();
     initAnniversary();
     setDefaultPostDate();
@@ -71,7 +71,7 @@ function injectFallbackModalStyles() {
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(30, 41, 59, 0.55);
             align-items: center;
             justify-content: center;
             padding: 16px;
@@ -81,15 +81,15 @@ function injectFallbackModalStyles() {
             display: flex;
         }
         .modal-content, .dashboard-box {
-            background: #161616;
-            color: #ffffff;
+            background: #ffffff;
+            color: #1e293b;
             width: 100%;
             max-width: 720px;
             max-height: 90vh;
             overflow-y: auto;
             padding: 24px;
             border-radius: 12px;
-            border: 1px solid rgba(212, 175, 55, 0.4);
+            border: 1px solid rgba(184, 138, 30, 0.35);
             position: relative;
         }
         .image-viewer img {
@@ -98,7 +98,7 @@ function injectFallbackModalStyles() {
             border-radius: 10px;
         }
         .empty-message {
-            color: #bbbbbb;
+            color: #526071;
             text-align: center;
             padding: 16px;
         }
@@ -142,7 +142,20 @@ function bindEvents() {
 /* =========================================================
    STORAGE & HELPERS
 ========================================================= */
-function loadPosts() {
+async function loadPosts() {
+    try {
+        const res = await fetch("posts.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length) {
+                posts = data;
+                return;
+            }
+        }
+    } catch {
+        // Fallback kapag wala pang posts.json o offline
+    }
+
     try {
         const saved = localStorage.getItem(STORAGE_KEYS.posts);
         const parsed = saved ? JSON.parse(saved) : null;
@@ -242,7 +255,7 @@ window.login = function login() {
         openDashboard();
     } else if (msg) {
         msg.textContent = "Invalid username or password.";
-        msg.style.color = "#ff5c5c";
+        msg.style.color = "#dc2626";
     }
 };
 
@@ -251,6 +264,7 @@ function openDashboard() {
     if (dashboard) dashboard.classList.add("is-open", "active");
     const annivInput = $("anniversaryDate");
     if (annivInput) annivInput.value = getSavedAnniversaryDate();
+    ensureExportButton();
     renderManagePosts();
     updateStats();
 }
@@ -260,6 +274,33 @@ window.logout = function logout() {
     const dashboard = $("dashboard");
     if (dashboard) dashboard.classList.remove("is-open", "active");
     clearForm();
+};
+
+function ensureExportButton() {
+    const box = document.querySelector(".dashboard-box");
+    if (!box || $("exportPostsBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "exportPostsBtn";
+    btn.className = "cancel-btn";
+    btn.textContent = "EXPORT POSTS JSON (FOR GITHUB COMMIT)";
+    btn.onclick = exportPostsJSON;
+    box.appendChild(btn);
+}
+
+window.exportPostsJSON = function exportPostsJSON() {
+    const cleanPosts = posts.map((post) => ({
+        ...post,
+        image: post.image && post.image.startsWith("data:") ? "tgp.png" : post.image
+    }));
+    const blob = new Blob([JSON.stringify(cleanPosts, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "posts.json";
+    a.click();
+    URL.revokeObjectURL(url);
 };
 
 /* =========================================================
@@ -513,7 +554,7 @@ window.savePost = function savePost() {
             title,
             category,
             description,
-            image: finalImage || "group.jpg",
+            image: finalImage || "tgp.png",
             date
         });
     }
@@ -521,13 +562,13 @@ window.savePost = function savePost() {
     try {
         savePostsToStorage();
     } catch {
-        alert("Storage full! Gumamit ng Image URL imbes na malaking uploaded photo.");
+        alert("Storage full! I-commit ang image file sa GitHub repo at ilagay ang filename sa Image URL.");
         return;
     }
 
     clearForm();
     renderAllSections();
-    alert(editId ? "Post updated successfully!" : "Post saved successfully!");
+    alert(editId ? "Post updated locally (i-export ang posts.json at i-commit sa GitHub)." : "Post saved locally (i-export ang posts.json at i-commit sa GitHub).");
 };
 
 window.editPost = function editPost(id) {
