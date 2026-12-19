@@ -1,0 +1,41 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome against localhost",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}"
+        }
+    ]
+}
+
+
+  {
+    "id": "post-1",
+    "title": "Community Clean-Up Drive",
+    "category": "activity",
+    "description": "Brothers of Bagumbayan Cluster and Palayan Village Chapter united for a barangay clean-up and tree planting activity.",
+    "image": "tgp.png",
+    "date": "2026-10-12"
+  },
+  {
+    "id": "post-2",
+    "title": "58th Founding Anniversary Celebration",
+    "category": "anniversary",
+    "description": "Celebrating another year of brotherhood, unity, and dedicated service to the community.",
+    "image": "tgp.png",
+    "date": "2026-10-04"
+  },
+  {
+    "id": "post-3",
+    "title": "Brotherhood Fellowship Night",
+    "category": "gallery",
+    "description": "Captured moments from our chapter fellowship and general assembly.",
+    "image": "tgp.png",
+    "date": "2026-11-15"
+  }
