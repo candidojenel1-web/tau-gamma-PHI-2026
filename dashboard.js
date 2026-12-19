@@ -1,5 +1,5 @@
 /* =========================================================
-   DEFAULT CONFIG & STORAGE (GITHUB-COMMIT DRIVEN)
+   DEFAULT CONFIG & STORAGE (BACKGROUND / SHELL ONLY)
 ========================================================= */
 const STORAGE_KEYS = {
     posts: "tgp_bagumbayan_posts",
@@ -11,33 +11,6 @@ const ADMIN_CREDENTIALS = {
     username: "admin",
     password: "tgp2026"
 };
-
-const DEFAULT_POSTS = [
-    {
-        id: "post-1",
-        title: "Community Clean-Up Drive",
-        category: "activity",
-        description: "Brothers of Bagumbayan Cluster and Palayan Village Chapter united for a barangay clean-up and tree planting activity.",
-        image: "group.jpg",
-        date: "2026-10-12"
-    },
-    {
-        id: "post-2",
-        title: "58th Founding Anniversary Celebration",
-        category: "anniversary",
-        description: "Celebrating another year of brotherhood, unity, and dedicated service to the community.",
-        image: "group.jpg",
-        date: "2026-10-04"
-    },
-    {
-        id: "post-3",
-        title: "Brotherhood Fellowship Night",
-        category: "gallery",
-        description: "Captured moments from our chapter fellowship and general assembly.",
-        image: "group.jpg",
-        date: "2026-11-15"
-    }
-];
 
 let posts = [];
 let uploadedImageDataUrl = "";
@@ -51,14 +24,14 @@ function $(id) {
 /* =========================================================
    INIT
 ========================================================= */
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
     injectFallbackModalStyles();
-    await loadPosts();
+    loadPosts();
     renderAllSections();
     initAnniversary();
     setDefaultPostDate();
     bindEvents();
-    console.log("TGP dashboard.js ready");
+    console.log("TGP dashboard.js ready (background mode)");
 });
 
 function injectFallbackModalStyles() {
@@ -142,28 +115,13 @@ function bindEvents() {
 /* =========================================================
    STORAGE & HELPERS
 ========================================================= */
-async function loadPosts() {
-    try {
-        const res = await fetch("posts.json?t=" + Date.now(), { cache: "no-store" });
-        if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && data.length) {
-                posts = data;
-                savePostsToStorage();
-                return;
-            }
-        }
-    } catch {
-        // Fallback kung wala pang posts.json o offline
-    }
-
+function loadPosts() {
     try {
         const saved = localStorage.getItem(STORAGE_KEYS.posts);
         const parsed = saved ? JSON.parse(saved) : null;
-        posts = Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_POSTS];
-        if (!saved) savePostsToStorage();
+        posts = Array.isArray(parsed) ? parsed : [];
     } catch {
-        posts = [...DEFAULT_POSTS];
+        posts = [];
     }
 }
 
@@ -265,7 +223,6 @@ function openDashboard() {
     if (dashboard) dashboard.classList.add("is-open", "active");
     const annivInput = $("anniversaryDate");
     if (annivInput) annivInput.value = getSavedAnniversaryDate();
-    ensureExportButton();
     renderManagePosts();
     updateStats();
 }
@@ -277,40 +234,13 @@ window.logout = function logout() {
     clearForm();
 };
 
-function ensureExportButton() {
-    const box = document.querySelector(".dashboard-box");
-    if (!box || $("exportPostsBtn")) return;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "exportPostsBtn";
-    btn.className = "cancel-btn";
-    btn.textContent = "EXPORT POSTS.JSON (FOR GITHUB COMMIT)";
-    btn.onclick = exportPostsJSON;
-    box.appendChild(btn);
-}
-
-window.exportPostsJSON = function exportPostsJSON() {
-    const cleanPosts = posts.map((post) => ({
-        ...post,
-        image: post.image && post.image.startsWith("data:") ? "tgp.png" : post.image
-    }));
-    const blob = new Blob([JSON.stringify(cleanPosts, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "posts.json";
-    a.click();
-    URL.revokeObjectURL(url);
-};
-
 /* =========================================================
    RENDERING & AUTO-SLIDERS
 ========================================================= */
 function renderAllSections() {
-    renderCategoryPosts("activity", "activityPosts", "No activities posted yet.");
-    renderCategoryPosts("anniversary", "anniversaryPosts", "No anniversary highlights posted yet.");
-    renderCategoryPosts("gallery", "galleryPosts", "No gallery photos uploaded yet.");
+    renderCategoryPosts("activity", "activityPosts", "");
+    renderCategoryPosts("anniversary", "anniversaryPosts", "");
+    renderCategoryPosts("gallery", "galleryPosts", "");
     initFriendlySliders();
     renderManagePosts();
     updateStats();
@@ -325,7 +255,9 @@ function renderCategoryPosts(category, containerId, emptyMessage) {
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
     if (!filtered.length) {
-        container.innerHTML = `<p class="empty-message">${escapeHTML(emptyMessage)}</p>`;
+        container.innerHTML = emptyMessage
+            ? `<p class="empty-message">${escapeHTML(emptyMessage)}</p>`
+            : "";
         return;
     }
 
@@ -555,7 +487,7 @@ window.savePost = function savePost() {
             title,
             category,
             description,
-            image: finalImage || "group.jpg",
+            image: finalImage || "",
             date
         });
     }
@@ -563,13 +495,13 @@ window.savePost = function savePost() {
     try {
         savePostsToStorage();
     } catch {
-        alert("Storage full! I-commit ang image sa repo at ilagay ang filename sa Image URL.");
+        alert("Storage full! Gumamit ng Image URL imbes na malaking uploaded photo.");
         return;
     }
 
     clearForm();
     renderAllSections();
-    alert(editId ? "Post updated! I-export ang posts.json at i-commit sa GitHub." : "Post saved! I-export ang posts.json at i-commit sa GitHub.");
+    alert(editId ? "Post updated successfully!" : "Post saved successfully!");
 };
 
 window.editPost = function editPost(id) {
