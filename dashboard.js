@@ -1,5 +1,5 @@
 /* =========================================================
-   DEFAULT CONFIG & STORAGE (BACKGROUND / SHELL ONLY)
+   DEFAULT CONFIG & STORAGE (GITHUB-COMMIT DRIVEN)
 ========================================================= */
 const STORAGE_KEYS = {
     posts: "tgp_bagumbayan_posts",
@@ -24,14 +24,14 @@ function $(id) {
 /* =========================================================
    INIT
 ========================================================= */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     injectFallbackModalStyles();
-    loadPosts();
+    await loadPosts();
     renderAllSections();
     initAnniversary();
     setDefaultPostDate();
     bindEvents();
-    console.log("TGP dashboard.js ready (background mode)");
+    console.log("TGP dashboard.js ready (git-driven)");
 });
 
 function injectFallbackModalStyles() {
@@ -115,7 +115,21 @@ function bindEvents() {
 /* =========================================================
    STORAGE & HELPERS
 ========================================================= */
-function loadPosts() {
+async function loadPosts() {
+    try {
+        const res = await fetch("posts.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+                posts = data;
+                savePostsToStorage();
+                return;
+            }
+        }
+    } catch {
+        // Fallback kung wala pang posts.json o offline
+    }
+
     try {
         const saved = localStorage.getItem(STORAGE_KEYS.posts);
         const parsed = saved ? JSON.parse(saved) : null;
@@ -223,6 +237,7 @@ function openDashboard() {
     if (dashboard) dashboard.classList.add("is-open", "active");
     const annivInput = $("anniversaryDate");
     if (annivInput) annivInput.value = getSavedAnniversaryDate();
+    ensureExportButton();
     renderManagePosts();
     updateStats();
 }
@@ -232,6 +247,33 @@ window.logout = function logout() {
     const dashboard = $("dashboard");
     if (dashboard) dashboard.classList.remove("is-open", "active");
     clearForm();
+};
+
+function ensureExportButton() {
+    const box = document.querySelector(".dashboard-box");
+    if (!box || $("exportPostsBtn")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "exportPostsBtn";
+    btn.className = "cancel-btn";
+    btn.textContent = "EXPORT POSTS.JSON (FOR GITHUB COMMIT)";
+    btn.onclick = exportPostsJSON;
+    box.appendChild(btn);
+}
+
+window.exportPostsJSON = function exportPostsJSON() {
+    const cleanPosts = posts.map((post) => ({
+        ...post,
+        image: post.image && post.image.startsWith("data:") ? "tgp.png" : post.image
+    }));
+    const blob = new Blob([JSON.stringify(cleanPosts, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "posts.json";
+    a.click();
+    URL.revokeObjectURL(url);
 };
 
 /* =========================================================
@@ -487,7 +529,7 @@ window.savePost = function savePost() {
             title,
             category,
             description,
-            image: finalImage || "",
+            image: finalImage || "tgp.png",
             date
         });
     }
@@ -495,13 +537,13 @@ window.savePost = function savePost() {
     try {
         savePostsToStorage();
     } catch {
-        alert("Storage full! Gumamit ng Image URL imbes na malaking uploaded photo.");
+        alert("Storage full! I-commit ang image sa repo at ilagay ang filename sa Image URL.");
         return;
     }
 
     clearForm();
     renderAllSections();
-    alert(editId ? "Post updated successfully!" : "Post saved successfully!");
+    alert(editId ? "Post updated! I-export ang posts.json at i-commit sa GitHub." : "Post saved! I-export ang posts.json at i-commit sa GitHub.");
 };
 
 window.editPost = function editPost(id) {
