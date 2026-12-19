@@ -112,7 +112,7 @@ function bindEvents() {
 ========================================================= */
 async function loadPosts() {
     try {
-        const res = await fetch("posts.json?t=" + Date.now(), { cache: "no-store" });
+        const res = await fetch(`./posts.json?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data)) {
