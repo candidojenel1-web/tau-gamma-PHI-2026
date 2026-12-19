@@ -87,11 +87,6 @@ function bindEvents() {
         }
     });
 
-    const fileInput = $("postImageFile");
-    if (fileInput) {
-        fileInput.addEventListener("change", previewImage);
-    }
-
     document.addEventListener("click", (e) => {
         const img = e.target.closest(".post-card img");
         if (img) {
@@ -122,7 +117,11 @@ async function loadPosts() {
             const data = await res.json();
             if (Array.isArray(data)) {
                 posts = data;
-                savePostsToStorage();
+                try {
+                    savePostsToStorage();
+                } catch {
+                    // Ignore quota errors on initial sync
+                }
                 return;
             }
         }
@@ -488,10 +487,18 @@ window.previewImage = function previewImage(event) {
         return;
     }
 
+    if (file.size > 1024 * 1024) {
+        alert("Malaki ang photo (lampas 1 MB). Mas mainam na i-commit ang file sa GitHub repo at ilagay ang filename sa Image URL.");
+    }
+
     const reader = new FileReader();
     reader.onload = (e) => {
         uploadedImageDataUrl = String(e.target?.result || "");
         preview.innerHTML = `<img src="${uploadedImageDataUrl}" alt="Preview" style="max-width:100%;max-height:200px;border-radius:8px;margin-top:10px;">`;
+    };
+    reader.onerror = () => {
+        uploadedImageDataUrl = "";
+        alert("Hindi mabasa ang napiling photo.");
     };
     reader.readAsDataURL(file);
 };
@@ -510,6 +517,7 @@ window.savePost = function savePost() {
     }
 
     const finalImage = uploadedImageDataUrl || imageUrl;
+    let targetIndex = -1;
 
     if (editId) {
         const index = posts.findIndex((p) => p.id === editId);
@@ -522,6 +530,7 @@ window.savePost = function savePost() {
                 image: finalImage || posts[index].image,
                 date
             };
+            targetIndex = index;
         }
     } else {
         posts.unshift({
@@ -532,13 +541,22 @@ window.savePost = function savePost() {
             image: finalImage || "tgp.png",
             date
         });
+        targetIndex = 0;
     }
 
     try {
         savePostsToStorage();
     } catch {
-        alert("Storage full! I-commit ang image sa repo at ilagay ang filename sa Image URL.");
-        return;
+        if (targetIndex !== -1) {
+            posts[targetIndex].image = imageUrl || "tgp.png";
+        }
+        try {
+            savePostsToStorage();
+            alert("Puno ang localStorage sa uploaded photo. Na-save ang post gamit ang filename/URL; i-export ang posts.json at i-commit sa GitHub.");
+        } catch {
+            alert("Hindi ma-save sa browser storage. I-edit ang posts.json direkta sa GitHub.");
+            return;
+        }
     }
 
     clearForm();
@@ -578,7 +596,11 @@ window.editPost = function editPost(id) {
 window.deletePost = function deletePost(id) {
     if (!confirm("Are you sure you want to delete this post?")) return;
     posts = posts.filter((p) => p.id !== id);
-    savePostsToStorage();
+    try {
+        savePostsToStorage();
+    } catch {
+        // Ignore quota errors
+    }
     renderAllSections();
 };
 
