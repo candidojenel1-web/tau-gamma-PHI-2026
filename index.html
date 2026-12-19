@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111111">
+    <title>TAU GAMMA PHI | Bagumbayan Chapter</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="#home" class="logo">
+        TAU <span>GAMMA</span> PHI
+    </a>
+
+    <button type="button" class="menu-toggle" aria-label="Toggle navigation menu" onclick="toggleMenu()">☰</button>
+
+    <nav id="navLinks">
+        <a href="#home" onclick="closeMenu()">Home</a>
+        <a href="#about" onclick="closeMenu()">About</a>
+        <a href="#activities" onclick="closeMenu()">Activities</a>
+        <a href="#anniversary" onclick="closeMenu()">Anniversary</a>
+        <a href="#gallery" onclick="closeMenu()">Gallery</a>
+    </nav>
+
+    <button type="button" class="admin-btn" onclick="openLogin()">ADMIN LOGIN</button>
+</header>
+
+<!-- HOME -->
+<section class="hero" id="home">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <p class="gold-text">TRISKELION GRAND FRATERNITY</p>
+        <h1>TAU <span>GAMMA</span> PHI</h1>
+        <p>PALAYAN VILLAGE CHAPTER</p>
+        <h2>BAGUMBAYAN CLUSTER</h2>
+        <p>United in Brotherhood. Building Memories. Creating a Legacy.</p>
+        <a href="#activities" class="main-btn">EXPLORE ACTIVITIES</a>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about section" id="about">
+    <p class="gold-text">WHO WE ARE</p>
+    <h2>ABOUT <span>OUR BROTHERHOOD</span></h2>
+
+    <p class="about-text">
+        Welcome to the official online platform of the
+        Tau Gamma Phi Bagumbayan Cluster and Palayan Village Chapter.
+        This website showcases our activities, community projects,
+        anniversary celebrations, and memorable moments.
+    </p>
+
+    <div class="about-cards">
+        <div class="info-card">
+            <h3>UNITY</h3>
+            <p>Standing together as one brotherhood.</p>
+        </div>
+        <div class="info-card">
+            <h3>BROTHERHOOD</h3>
+            <p>Building strong bonds and lasting friendships.</p>
+        </div>
+        <div class="info-card">
+            <h3>SERVICE</h3>
+            <p>Serving our community through meaningful activities.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ACTIVITIES -->
+<section class="section activities" id="activities">
+    <p class="gold-text">OUR MEMORIES</p>
+    <h2>LATEST <span>ACTIVITIES</span></h2>
+    <div class="post-grid" id="activityPosts"></div>
+</section>
+
+<!-- ANNIVERSARY -->
+<section class="anniversary section" id="anniversary">
+    <p class="gold-text">SPECIAL CELEBRATION</p>
+    <h2>TAU GAMMA <span>ANNIVERSARY</span></h2>
+    <p>Celebrating memories, friendship, service, and brotherhood.</p>
+
+    <div class="countdown">
+        <div><strong id="days">00</strong><small>DAYS</small></div>
+        <div><strong id="hours">00</strong><small>HOURS</small></div>
+        <div><strong id="minutes">00</strong><small>MINUTES</small></div>
+        <div><strong id="seconds">00</strong><small>SECONDS</small></div>
+    </div>
+
+    <p class="countdown-label" id="countdownLabel">
+        Countdown to our next anniversary!
+    </p>
+
+    <div class="post-grid" id="anniversaryPosts"></div>
+</section>
+
+<!-- GALLERY -->
+<section class="section gallery" id="gallery">
+    <p class="gold-text">CAPTURED MOMENTS</p>
+    <h2>PHOTO <span>GALLERY</span></h2>
+    <div class="post-grid" id="galleryPosts"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <h2>TAU <span>GAMMA</span> PHI</h2>
+    <p>BROTHERHOOD • UNITY • SERVICE</p>
+    <p>BAGUMBAYAN CLUSTER | PALAYAN VILLAGE CHAPTER</p>
+    <p class="copyright">
+        © 2026 TAU GAMMA PHI. All Rights Reserved.
+    </p>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-content">
+        <button type="button" class="close" aria-label="Close login modal" onclick="closeLogin()">×</button>
+        <p class="gold-text">AUTHORIZED PERSONNEL ONLY</p>
+        <h2 id="loginTitle">ADMIN <span>LOGIN</span></h2>
+
+        <form onsubmit="event.preventDefault(); login();">
+            <label for="username">USERNAME</label>
+            <input type="text" id="username" name="username"
+                placeholder="Username" autocomplete="username" required>
+
+            <label for="password">PASSWORD</label>
+            <input type="password" id="password" name="password"
+                placeholder="Password" autocomplete="current-password" required>
+
+            <button type="submit" class="gold-button">LOGIN</button>
+        </form>
+
+        <p id="loginMessage" aria-live="polite"></p>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="dashboard" id="dashboard" role="dialog" aria-modal="true" aria-labelledby="dashboardTitle">
+    <div class="dashboard-box">
+
+        <div class="dashboard-header">
+            <div>
+                <p class="gold-text">TAU GAMMA PHI</p>
+                <h2 id="dashboardTitle">ADMIN DASHBOARD</h2>
+            </div>
+            <button type="button" onclick="logout()" class="logout-btn">LOGOUT</button>
+        </div>
+
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <h3 id="totalPosts">0</h3>
+                <p>Total Posts</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalActivities">0</h3>
+                <p>Activities</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalPhotos">0</h3>
+                <p>Gallery Photos</p>
+            </div>
+        </div>
+
+        <h3 class="manage-title">MANAGE POSTS</h3>
+
+        <form id="postForm" onsubmit="event.preventDefault(); savePost();">
+            <input type="hidden" id="editId">
+
+            <label for="postTitle">POST TITLE</label>
+            <input type="text" id="postTitle"
+                placeholder="Enter post title" required>
+
+            <label for="postCategory">CATEGORY</label>
+            <select id="postCategory">
+                <option value="activity">Activity</option>
+                <option value="anniversary">Anniversary</option>
+                <option value="gallery">Gallery</option>
+            </select>
+
+            <label for="postDescription">DESCRIPTION</label>
+            <textarea id="postDescription"
+                placeholder="Write your description..." required></textarea>
+
+            <label for="postImageFile">UPLOAD PHOTO</label>
+            <input type="file" id="postImageFile"
+                accept="image/*" onchange="previewImage(event)">
+
+            <div id="imagePreview"></div>
+
+            <label for="postImage">OR IMAGE URL</label>
+            <input type="url" id="postImage"
+                placeholder="https://example.com/image.jpg">
+
+            <label for="postDate">POST DATE</label>
+            <input type="date" id="postDate" required>
+
+            <button type="submit" class="gold-button" id="saveButton">
+                SAVE POST
+            </button>
+
+            <button type="button" class="cancel-btn" onclick="clearForm()">
+                CLEAR FORM
+            </button>
+        </form>
+
+        <h3 class="manage-title">ANNIVERSARY SETTINGS</h3>
+
+        <label for="anniversaryDate">NEXT ANNIVERSARY DATE</label>
+        <input type="date" id="anniversaryDate">
+
+        <button type="button" class="gold-button" onclick="saveAnniversary()">
+            SAVE ANNIVERSARY DATE
+        </button>
+
+        <h3 class="manage-title">EXISTING POSTS</h3>
+        <div id="managePosts"></div>
+
+    </div>
+</div>
+
+<!-- IMAGE VIEWER -->
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Image viewer" onclick="closeViewer()">
+    <button type="button" class="viewer-close" aria-label="Close image viewer" onclick="closeViewer()">×</button>
+    <img id="viewerImage" src="" alt="Gallery image" onclick="event.stopPropagation()">
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
